@@ -104,7 +104,7 @@ export function Layout({ children }: LayoutProps) {
             <footer className="bg-gray-900/50 border-t border-gray-800 py-6">
                 <div className="max-w-7xl mx-auto px-4 text-center">
                     <p className="text-gray-500 text-sm">
-                        © 2025 <span className="text-emerald-400 font-semibold">AnimeWeb</span> — Datos proporcionados por Jikan API
+                        © 2025 <span className="text-emerald-400 font-semibold">AnimeWeb</span> — Datos proporcionados por AniList
                     </p>
                 </div>
             </footer>

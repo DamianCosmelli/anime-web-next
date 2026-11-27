@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { animeTop } from '@/services/animeService';
+import { animeTop } from '@/services/anilistService';
 import { Anime } from '@/types/anime';
 import { AnimeResponse } from '@/types/animeResponse';
 import AnimeTableTop from '@/components/Anime/AnimeTableTop';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingPuff } from '@/components/common/LoadingPuff';
 import { TrophyIcon } from '@heroicons/react/24/outline';
+
+const TOP_LIMIT = 15;
 
 export default function AnimeTopPage() {
     const [animeListTop, setAnimeListTop] = useState<Anime[] | null>(null);
@@ -18,10 +20,9 @@ export default function AnimeTopPage() {
         const getAnimeTop = async () => {
             try {
                 const data: AnimeResponse = await animeTop();
-                const uniqueAnime = Array.from(new Map(data.data.map((anime: Anime) => [anime.rank, anime])).values())
-                    .sort((a, b) => a.rank - b.rank)
-                    .slice(0, 15);
-                setAnimeListTop(uniqueAnime);
+                // `animeTop` ya devuelve el orden y el puesto calculado:
+                // no se deduplica por rank (repetiría puestos y colapsaría la lista).
+                setAnimeListTop((data.data ?? []).slice(0, TOP_LIMIT));
             } catch (err) {
                 setError((err as Error).message);
             } finally {

@@ -257,3 +257,14 @@ export const animeSearch = async (name: string, page = 1): Promise<AnimeResponse
 
 export const animeAll = async (page = 1): Promise<AnimeResponse> =>
     queryMedia({ page, sort: ['POPULARITY_DESC'] });
+
+// Top Anime: AniList no informa un `rank` fiable en consultas de Page,
+// así que el puesto se deriva de la posición dentro del orden SCORE_DESC.
+export const animeTop = async (page = 1): Promise<AnimeResponse> => {
+    const response = await queryMedia({ page, sort: ['SCORE_DESC'] });
+    const offset = (page - 1) * ANILIST_PER_PAGE;
+    return {
+        ...response,
+        data: response.data.map((anime, index) => ({ ...anime, rank: offset + index + 1 })),
+    };
+};
