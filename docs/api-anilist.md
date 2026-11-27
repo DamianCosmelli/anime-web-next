@@ -76,7 +76,7 @@ un `null` explícito como filtro activo y devuelve listas vacías; por eso
 
 | Función | Filtros | Orden | Uso |
 | --- | --- | --- | --- |
-| `animeTv(page)` | `format: TV`, `status: RELEASING` | `SCORE_DESC` | Página de inicio |
+| `animeTv(page, perPage)` | `format: TV`, `status: RELEASING` | `SCORE_DESC` | Página de inicio (mosaico) |
 | `animeSeason(season, year, page)` | `season` (enum), `seasonYear`, `format: TV` | `POPULARITY_DESC` | Página de temporadas |
 | `animeSearch(name, page)` | `search` | `SEARCH_MATCH` | Búsqueda con texto |
 | `animeAll(page)` | — | `POPULARITY_DESC` | Catálogo sin texto |
@@ -131,13 +131,33 @@ data.map((anime, index) => ({ ...anime, rank: offset + index + 1 }));
 
 ## Paginación
 
-- `perPage` fijo en 24 (`ANILIST_PER_PAGE`).
-- `has_next_page = pageInfo.hasNextPage && media.length >= 24`: una página corta
-  es el único final fiable, porque `pageInfo.total` está topado en 5000 y varía
-  entre búsquedas.
+- `perPage` por defecto es 24 (`ANILIST_PER_PAGE`); se puede subir hasta
+  `ANILIST_MAX_PER_PAGE` (50) pasándolo como segundo argumento. `queryMedia`
+  recorta cualquier valor fuera de rango.
+- `has_next_page = pageInfo.hasNextPage && media.length >= perPage`: una página
+  corta es el único final fiable, porque `pageInfo.total` está topado en 5000 y
+  varía entre búsquedas.
 - `last_visible_page` se devuelve como `null` mientras haya página siguiente
   (total desconocido); la UI muestra entonces "Página N" en vez de "N / M".
 - `items.total` es informativo: `pageInfo.total ?? media.length`.
+
+### Home: dos páginas y exclusión de títulos
+
+La home pide `animeTv(1, 50)` y `animeTv(2, 50)` en paralelo (los 100 mejores por
+score), excluye los títulos de larga duración con `isExcludedTitle`
+(`src/utils/titleFilters.ts`) y recorta a 48 carteles.
+
+La lista de exclusiones es por subcadena, sin distinguir mayúsculas ni acentos,
+sobre `title`, `title_english` y `title_japanese`:
+
+```
+one piece · conan · chibi maruko · doraemon · crayon shin-chan · shin-chan ·
+sazae-san · pocket monsters · pokemon
+```
+
+Son franquicias con cientos o miles de episodios que acumulan votos históricos y
+distorsionan un ranking pensado para anime de temporada. Añadir o quitar un título
+es editar `EXCLUDED_TITLE_PATTERNS`.
 
 ## Límites y buenas prácticas
 

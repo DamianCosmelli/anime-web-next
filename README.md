@@ -6,7 +6,7 @@ búsqueda y ranking histórico. Construida con Next.js 16 y la API GraphQL de
 
 ## Características
 
-- **Anime en Emisión**: los TV en emisión mejor puntuados.
+- **Anime en Emisión**: mosaico de portadas con los 48 TV en emisión mejor puntuados.
 - **Temporadas**: explora por temporada del año en curso.
 - **Búsqueda**: filtrado con debounce mientras escribes.
 - **Top Anime**: los 15 mejores valorados de todos los tiempos.
