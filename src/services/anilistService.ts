@@ -3,6 +3,7 @@ import { Anime } from '@/types/anime';
 import { AnimeResponse } from '@/types/animeResponse';
 
 export const ANILIST_PER_PAGE = 24;
+export const ANILIST_MAX_PER_PAGE = 50;
 
 interface AnilistTitle {
     romaji?: string | null;
@@ -175,13 +176,15 @@ interface QueryVars {
     search?: string;
 }
 
-const queryMedia = async (vars: QueryVars): Promise<AnimeResponse> => {
+const queryMedia = async (vars: QueryVars, perPage = ANILIST_PER_PAGE): Promise<AnimeResponse> => {
     const page = vars.page && vars.page > 0 ? vars.page : 1;
+    // AniList acepta como máximo 50 por página.
+    const effectivePerPage = Math.min(Math.max(perPage, 1), ANILIST_MAX_PER_PAGE);
     // AniList trata los nulls explícitos como filtro (devuelve vacío):
     // se omiten las claves sin valor para que el argumento no se envíe.
     const variables: Record<string, unknown> = {
         page,
-        perPage: ANILIST_PER_PAGE,
+        perPage: effectivePerPage,
     };
     if (vars.season) variables.season = vars.season;
     if (vars.seasonYear) variables.seasonYear = vars.seasonYear;
@@ -209,7 +212,7 @@ const queryMedia = async (vars: QueryVars): Promise<AnimeResponse> => {
     const info: AnilistPageInfo = pageData?.pageInfo ?? {};
     // pageInfo.total de AniList está topado en 5000 y en búsquedas varía
     // entre páginas: el único final fiable es una página corta/vacía.
-    const pageIsFull = media.length >= ANILIST_PER_PAGE;
+    const pageIsFull = media.length >= effectivePerPage;
     const hasNext = info.hasNextPage === true && pageIsFull;
     return {
         data: media.map(mapMedia),
@@ -222,7 +225,7 @@ const queryMedia = async (vars: QueryVars): Promise<AnimeResponse> => {
             items: {
                 count: media.length,
                 total: info.total ?? media.length,
-                per_page: info.perPage ?? ANILIST_PER_PAGE,
+                per_page: info.perPage ?? effectivePerPage,
             },
         },
     };
@@ -233,8 +236,8 @@ const toSeasonEnum = (season: string): string | undefined => {
     return s === 'WINTER' || s === 'SPRING' || s === 'SUMMER' || s === 'FALL' ? s : undefined;
 };
 
-export const animeTv = async (page = 1): Promise<AnimeResponse> =>
-    queryMedia({ page, format: 'TV', status: 'RELEASING', sort: ['SCORE_DESC'] });
+export const animeTv = async (page = 1, perPage = ANILIST_PER_PAGE): Promise<AnimeResponse> =>
+    queryMedia({ page, format: 'TV', status: 'RELEASING', sort: ['SCORE_DESC'] }, perPage);
 
 export const animeSeason = async (
     season: string,

@@ -3,33 +3,36 @@
 import { useState, useEffect } from 'react';
 import { animeTv } from '@/services/anilistService';
 import { Anime } from '@/types/anime';
-import { AnimeResponse } from '@/types/animeResponse';
+import { AnimeMosaic } from '@/components/Anime/AnimeMosaic';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
-import { AnimeGrid } from '@/components/Anime/AnimeGrid';
 import { LoadingPuff } from '@/components/common/LoadingPuff';
-import { PaginationComp } from '@/components/common/Pagination';
+import { isExcludedTitle } from '@/utils/titleFilters';
 import { TvIcon } from '@heroicons/react/24/outline';
+
+// 48 carteles = las dos primeras páginas de AniList (24 + 24).
+const MOSAIC_SIZE = 48;
+// Se piden 50 por página (máximo de AniList) para que, tras excluir los títulos
+// de larga duración, sigan quedando 48 carteles y el mosaico cierre completo.
+const FETCH_SIZE = 50;
 
 export default function AnimeOnTv() {
     const [animeList, setAnimeList] = useState<Anime[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
-    const [animePagination, setAnimePagination] = useState<{
-        last_visible_page: number | null;
-        has_next_page: boolean;
-    } | null>(null);
-    const [currentPage, setCurrentPage] = useState<number>(1);
-    const [hasNextPage, setHasNextPage] = useState<boolean | undefined>(undefined);
 
     useEffect(() => {
         const getAnime = async () => {
             setLoading(true);
             setError(null);
             try {
-                const data: AnimeResponse = await animeTv(currentPage);
-                setAnimeList(data.data ?? []);
-                setAnimePagination(data.pagination);
-                setHasNextPage(data.pagination?.has_next_page);
+                const [pageOne, pageTwo] = await Promise.all([
+                    animeTv(1, FETCH_SIZE),
+                    animeTv(2, FETCH_SIZE),
+                ]);
+                const topRated = [...pageOne.data, ...pageTwo.data]
+                    .filter((anime) => !isExcludedTitle(anime))
+                    .slice(0, MOSAIC_SIZE);
+                setAnimeList(topRated);
             } catch (err) {
                 setError((err as Error).message);
             } finally {
@@ -37,16 +40,16 @@ export default function AnimeOnTv() {
             }
         };
         getAnime();
-    }, [currentPage]);
+    }, []);
 
     if (loading) return <LoadingPuff />;
     if (error) return <ErrorMessage error={error} />;
 
     return (
-        <div className="max-w-7xl mx-auto">
-            {/* Header */}
-            <div className="px-4 sm:px-6 lg:px-8 py-8">
-                <div className="flex items-center gap-3 mb-2">
+        <div>
+            {/* Header compacto: el mosaico ocupa el resto del ancho */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div className="flex items-center gap-3 mb-1">
                     <div className="p-2 bg-emerald-500/20 rounded-lg">
                         <TvIcon className="w-6 h-6 text-emerald-400" />
                     </div>
@@ -54,32 +57,18 @@ export default function AnimeOnTv() {
                         Anime en Emisión
                     </h1>
                 </div>
-                <p className="text-gray-400">Descubre los anime que se están emitiendo actualmente</p>
+                <p className="text-gray-400">Los anime en emisión mejor valorados</p>
             </div>
 
-            {/* Pagination */}
-            {animePagination && (
-                <div className="px-4 sm:px-6 lg:px-8 pb-4">
-                    <PaginationComp
-                        currentPage={currentPage}
-                        lastPage={animePagination.last_visible_page}
-                        setCurrentPage={setCurrentPage}
-                        hasNextPage={hasNextPage}
-                        setHasNextPage={setHasNextPage}
-                    />
-                </div>
-            )}
-
-            {/* Grid or empty notice */}
             {animeList.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 px-4">
                     <div className="text-6xl mb-4">📭</div>
                     <p className="text-gray-400 text-lg text-center">
-                        No hay resultados en esta página.
+                        No hay resultados disponibles.
                     </p>
                 </div>
             ) : (
-                <AnimeGrid animeList={animeList} />
+                <AnimeMosaic animeList={animeList} />
             )}
         </div>
     );
