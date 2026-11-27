@@ -1,93 +1,63 @@
-# AnimeWeb 🎬
+# AnimeWeb
 
-Una aplicación web moderna para explorar anime, construida con Next.js y la API de Jikan (MyAnimeList).
+Aplicación web estática para explorar anime: emisiones actuales, temporadas,
+búsqueda y ranking histórico. Construida con Next.js 16 y la API GraphQL de
+[AniList](https://anilist.co), y publicada en GitHub Pages.
 
 ## Características
 
-- **Anime en Emisión**: Ver los anime que se están emitiendo actualmente
-- **Explorar por Temporada**: Navega anime por temporada y año
-- **Búsqueda**: Encuentra anime por nombre
-- **Top Anime**: Descubre los anime mejor valorados
-- **Detalles de Anime**: Ver información completa incluyendo sinopsis y trailer
-- **Traducción de Sinopsis**: Traducción automática al español (mediante MyMemory API)
+- **Anime en Emisión**: los TV en emisión mejor puntuados.
+- **Temporadas**: explora por temporada del año en curso.
+- **Búsqueda**: filtrado con debounce mientras escribes.
+- **Top Anime**: los 15 mejores valorados de todos los tiempos.
+- **Detalle**: modal con sinopsis, datos y tráiler.
+- **Traducción**: sinopsis al español bajo demanda (MyMemory API).
 
-## Tech Stack
+## Stack
 
-- **Framework**: Next.js 16 (App Router)
-- **Lenguaje**: TypeScript
-- **Estilos**: Tailwind CSS
-- **API**: Jikan API (MyAnimeList)
-- **Traducción**: MyMemory API
-- **Despliegue**: GitHub Pages
+Next.js 16 (App Router, `output: 'export'`) · React 19 · TypeScript ·
+Tailwind CSS 4 · Heroicons · react-hook-form + zod · AniList GraphQL.
 
-## Instalación
+## Empezar
 
 ```bash
-# Clonar el repositorio
-git clone <url-del-repositorio>
-cd anime-web-next
-
-# Instalar dependencias
-npm install
-
-# Ejecutar en desarrollo
+npm ci
 npm run dev
 ```
 
-### Desarrollo Local
+La app se sirve en **http://localhost:3000/anime-web-next/** porque
+`next.config.ts` define `basePath: '/anime-web-next'` también en desarrollo.
 
-Cuando ejecutas `npm run dev` localmente, la aplicación corre en `http://localhost:3000/` sin basePath. 
+| Script | Descripción |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo. |
+| `npm run build` | Build estático en `out/`. |
+| `npm run lint` | ESLint. |
+| `npm run deploy` | Build + publicación en la rama `gh-pages`. |
 
-**Nota importante sobre basePath:**
-- **En desarrollo local**: El archivo `next.config.ts` tiene `basePath: '/anime-web-next'` configurado permanentemente
-- Si necesitas probar sin basePath en local, puedes:
-  1. Cambiar temporalmente `basePath` en `next.config.ts` a una cadena vacía `''`
-  2. O crear una variable de entorno para desarrollo local
+## Documentación
 
-Las rutas internas usan la variable `BASE_PATH` definida en `MainLayout.tsx` que referencia el basePath configurado.
+Toda la documentación vive en [`docs/`](./docs/README.md):
 
-## Despliegue en GitHub Pages
+- [Arquitectura](./docs/arquitectura.md)
+- [Integración con AniList](./docs/api-anilist.md)
+- [Desarrollo](./docs/desarrollo.md)
+- [Despliegue](./docs/despliegue.md)
+- [Incidentes](./docs/incidentes.md)
 
-```bash
-# Hacer build y desplegar
-npm run deploy
-```
+## Despliegue
 
-Este comando:
-1. Ejecuta `npm run build` (predeploy)
-2. Publica el directorio `out` en la rama `gh-pages`
+Cada Pull Request mergeado a `main` dispara el workflow de GitHub Actions que
+publica `out/` en la rama `gh-pages`. También se puede publicar a mano con
+`npm run deploy`.
 
-La aplicación estará disponible en: `https://tu-usuario.github.io/anime-web-next/`
+Sitio: `https://damiancosmelli.github.io/anime-web-next/`
 
-### Requisitos previos
+## Datos
 
-1. Crear un repositorio en GitHub con el nombre `anime-web-next`
-2. El repositorio debe tener GitHub Pages habilitado (Settings → Pages → Source: gh-pages)
-
-## Estructura del Proyecto
-
-```
-src/
-├── app/                    # Next.js App Router
-│   ├── page.tsx           # Página principal (Anime en Emisión)
-│   ├── search/            # Página de búsqueda
-│   ├── temporada/         # Página de temporadas
-│   └── top/              # Página de top anime
-├── components/            # Componentes React
-│   ├── Anime/            # Componentes de anime
-│   ├── common/           # Componentes compartidos
-│   └── Layout/           # Layout principal
-├── services/             # Servicios API
-├── types/                # Tipos TypeScript
-└── utils/                # Utilidades
-```
-
-## Variables de Entorno
-
-```env
-NEXT_PUBLIC_API_BASE_URL=https://api.jikan.moe/v4
-```
+Datos proporcionados por [AniList](https://anilist.co). Traducciones por
+[MyMemory](https://mymemory.translated.net).
 
 ## Licencia
 
-MIT © 2025 AnimeWeb - Datos proporcionados por [Jikan API](https://jikan.moe/)
+MIT © 2025 AnimeWeb

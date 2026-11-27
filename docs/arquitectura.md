@@ -1,0 +1,140 @@
+# Arquitectura
+
+## Visión general
+
+AnimeWeb es una SPA estática: Next.js genera HTML/JS en el build y toda la
+obtención de datos ocurre en el navegador contra AniList. No hay servidor propio,
+ni rutas de API, ni base de datos, ni autenticación.
+
+```
+Navegador
+  └─ Página (Client Component, src/app/**/page.tsx)
+       └─ Servicio (src/services/anilistService.ts)
+            └─ POST https://graphql.anilist.co
+                 └─ mapeo AniList → Anime
+                      └─ Componentes de presentación
+```
+
+Consecuencias de este modelo:
+
+- El sitio se puede alojar en cualquier CDN o hosting estático (aquí, GitHub Pages).
+- La latencia y los límites de AniList afectan directamente al usuario final.
+- No se puede ocultar la API ni cachear en servidor: cada visita hace sus propias
+  consultas.
+- Cualquier funcionalidad de servidor (SSR de datos, secretos, proxy) requeriría
+  cambiar el modelo de despliegue.
+
+## Stack
+
+| Área | Tecnología | Versión |
+| --- | --- | --- |
+| Framework | Next.js (App Router) | 16.1.6 |
+| UI | React / React DOM | 19.2.3 |
+| Estilos | Tailwind CSS | 4 |
+| Iconos | `@heroicons/react` | 2.2 |
+| Formularios | `react-hook-form` + `@hookform/resolvers` | 7.x / 5.x |
+| Validación | `zod` | 4.x |
+| Spinner | `react-spinners` | 0.17 |
+| Lenguaje | TypeScript | 5 |
+| Publicación | `gh-pages` + GitHub Actions | — |
+
+## Estructura de carpetas
+
+```
+src/
+├─ app/                          # Rutas del App Router (todas Client Components)
+│  ├─ layout.tsx                 # Layout raíz: <html lang="es"> + MainLayout
+│  ├─ globals.css                # Tailwind 4, tema oscuro y scrollbars
+│  ├─ page.tsx                   # /            → Anime en Emisión
+│  ├─ temporada/page.tsx         # /temporada/  → Anime por temporada
+│  ├─ search/page.tsx            # /search/     → Búsqueda y catálogo
+│  └─ top/page.tsx               # /top/        → Top histórico
+├─ components/
+│  ├─ Anime/
+│  │  ├─ AnimeGrid.tsx           # Grilla responsive de tarjetas
+│  │  ├─ AnimeInfoModalAndCard.tsx # Tarjeta + modal de detalle
+│  │  ├─ AnimeInfoModal.tsx      # Botón "Ver Más" + modal (usado por el Top)
+│  │  ├─ AnimeInfoExt.tsx        # Contenido del detalle y traducción de sinopsis
+│  │  ├─ AnimeTableTop.tsx       # Tabla del Top
+│  │  └─ Titulos/
+│  │     ├─ AnimeTituloCard.tsx  # Portada + título + score
+│  │     └─ AnimeSelectSeason.tsx # Selector de temporada (react-hook-form)
+│  ├─ common/
+│  │  ├─ ErrorMessage.tsx        # Estado de error con enlace al inicio
+│  │  ├─ LoadingPuff.tsx         # Spinner (se autooculta a los 500 ms)
+│  │  ├─ Modal.tsx               # Modal por portal a document.body
+│  │  ├─ Pagination.tsx          # Controles de página
+│  │  └─ TitlePage.tsx           # Título reutilizable (sin uso actual)
+│  └─ Layout/MainLayout.tsx      # Navbar, menú móvil y footer
+├─ config/api.ts                 # URL de AniList
+├─ schema/SelectSeasonSchema.ts  # Validación zod del selector de temporada
+├─ services/
+│  ├─ anilistService.ts          # Única fuente de datos (AniList)
+│  └─ translationService.ts      # Traducción de sinopsis (MyMemory)
+├─ types/
+│  ├─ anime.ts                   # Modelo `Anime` normalizado
+│  └─ animeResponse.ts           # `AnimeResponse` + `Pagination`
+└─ utils/seasonConverts.ts       # Temporadas y nombres en español
+```
+
+## Modelo de datos
+
+`src/types/anime.ts` define `Anime`, un modelo **normalizado al estilo Jikan**
+(`mal_id`, `images.jpg.*`, `title_english`, `score`, `rank`, `season`, `year`…).
+Los componentes solo conocen este modelo; el mapeo desde AniList vive en
+`src/services/anilistService.ts` (ver [api-anilist.md](./api-anilist.md)).
+
+`src/types/animeResponse.ts` define la envoltura `AnimeResponse`:
+
+```ts
+interface AnimeResponse {
+  data: Anime[];
+  pagination: Pagination;
+}
+```
+
+`Pagination.last_visible_page` puede ser `null`: significa "total desconocido" y
+la UI muestra solo la página actual en lugar de `actual / total`.
+
+## Flujo de una página
+
+Todas las páginas siguen el mismo patrón:
+
+1. Estado local: `data`, `loading`, `error` y, si aplica, `currentPage`.
+2. `useEffect` que llama al servicio correspondiente.
+3. Render condicional:
+   - `loading` → `<LoadingPuff />`
+   - `error` → `<ErrorMessage error={error} />`
+   - lista vacía → aviso explícito ("No hay resultados…")
+   - caso normal → grilla o tabla + paginación
+
+El `useEffect` de búsqueda usa un flag `cancelled` para descartar respuestas
+obsoletas cuando el usuario escribe rápido.
+
+## Manejo de errores
+
+- Los servicios lanzan `Error` con el mensaje devuelto por la API
+  (`Error fetching data (<status>)`).
+- `ErrorMessage` muestra `message ?? error ?? "Disculpa, se produjo un error"`.
+- `LoadingPuff` se oculta automáticamente a los 500 ms aunque la petición siga en
+  curso. Es un comportamiento deliberado (evita un spinner infinito), pero implica
+  que ante un fallo lento la página queda vacía hasta que llega el error. Ver
+  [incidentes.md](./incidentes.md).
+
+## Estilos
+
+- Tailwind CSS 4 vía `@import "tailwindcss"` en `globals.css`.
+- Tema oscuro fijo (fondo `gray-950`) con acentos esmeralda/cian y scrollbars
+  personalizadas.
+- Layout responsive: grilla de 2 a 6 columnas y menú móvil en `MainLayout`.
+
+## Decisiones y limitaciones conocidas
+
+- **Solo Client Components para datos:** no hay `generateStaticParams` ni fetch en
+  servidor; el HTML exportado contiene el cascarón y los datos llegan después.
+- **`basePath` fijo:** `/anime-web-next` está codificado en `next.config.ts` y
+  replicado en `MainLayout.tsx` (`BASE_PATH`) para las imágenes de `next/image`.
+- **`NEXT_PUBLIC_BASE_PATH` no se usa:** existe en `.env.local` / `.env.production`
+  pero ningún módulo lo lee. El `basePath` real es el de `next.config.ts`.
+- **Sin tests automatizados:** no hay runner configurado; la verificación es
+  `npm run lint` + `npm run build` + prueba manual del sitio exportado.
