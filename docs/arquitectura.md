@@ -152,9 +152,9 @@ click en la tarjeta.
 - **Resaltado de la posición actual:** en cada `scroll` se calcula el nodo más
   cercano al centro del viewport
   (`round((scrollLeft + clientWidth / 2 − 90) / 196)`) y esa tarjeta recibe
-  `scale 1.15`, anillo esmeralda y sombra (`transition` de 300 ms). Al cargar, el
+  `scale 1.2`, anillo esmeralda y sombra (`transition` de 300 ms). Al cargar, el
   puesto 1 queda centrado y resaltado; al desplazar, el resaltado salta a la
-  tarjeta que queda al centro. El scroller usa `py-8` para que el escalado no se
+  tarjeta que queda al centro. El scroller usa `py-10` para que el escalado no se
   recorte en vertical.
 - **Carrusel (`AnimeTopCarousel`):** renderiza **3 copias** de la lista (30
   nodos). `useLayoutEffect` centra la tarjeta del puesto 1 de la copia central
@@ -163,10 +163,14 @@ click en la tarjeta.
   desplazamiento se detiene (140 ms sin eventos `scroll`), si salió de
   `[0,5·copyWidth, 1,5·copyWidth]` se salta una copia completa. El contenido es
   idéntico, así que el salto es invisible y nunca se llega a un extremo.
-- **Flechas:** en `md+`, desplazan 3 tarjetas con `behavior: 'smooth'`; si el
-  salto dejaría la copia central, compensan una copia antes de animar. La barra
-  de scroll se oculta con `.no-scrollbar`.
-- Sin `snap`: el recentrado programático pelearía con él.
+- **Flechas:** en `md+`, cada clic avanza **un puesto** (196 px) con
+  `behavior: 'smooth'`; si el salto dejaría la copia central, compensan una copia
+  antes de animar. La barra de scroll se oculta con `.no-scrollbar`.
+- **Snap por puesto:** `snap-x snap-mandatory` en el scroller y `snap-center` en
+  cada tarjeta. Cualquier gesto (rueda, arrastre táctil) termina alineado con una
+  tarjeta centrada, así que el carrusel siempre se recorre posición por posición.
+  El recentrado no pelea con el snap porque se hace por asignación programática
+  (que el navegador no vuelve a ajustar) y `copyWidth` es múltiplo del paso.
 
 ## Manejo de errores
 
