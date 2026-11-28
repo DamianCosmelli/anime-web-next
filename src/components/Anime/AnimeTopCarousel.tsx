@@ -12,7 +12,8 @@ const GAP = 16;
 const STEP = CARD_WIDTH + GAP;
 // Tres copias de la lista: el usuario siempre tiene contenido a ambos lados.
 const COPIES = 3;
-const ARROW_STEP = STEP * 3;
+// Cada flecha avanza exactamente un puesto.
+const ARROW_STEP = STEP;
 // Margen para recentrar: fuera de [0,5·copyWidth, 1,5·copyWidth] se salta una
 // copia completa. Como el contenido es idéntico, el salto es invisible.
 const RECENTER_DELAY_MS = 140;
@@ -47,6 +48,10 @@ export const AnimeTopCarousel = ({ animeList }: AnimeTopCarouselProps) => {
         } else if (el.scrollLeft > copyWidth * 1.5) {
             el.scrollLeft -= copyWidth;
         }
+        // Alinea con el centro de una tarjeta: cualquier posición intermedia
+        // vuelve a un punto de snap y el resaltado queda siempre exacto.
+        const base = copyWidth + CARD_WIDTH / 2 - el.clientWidth / 2;
+        el.scrollLeft = base + Math.round((el.scrollLeft - base) / STEP) * STEP;
         updateActive();
     }, [copyWidth, updateActive]);
 
@@ -96,7 +101,7 @@ export const AnimeTopCarousel = ({ animeList }: AnimeTopCarouselProps) => {
                 role="region"
                 aria-label="Top 10 de anime, carrusel continuo"
                 tabIndex={0}
-                className="no-scrollbar flex items-start gap-4 overflow-x-auto overscroll-x-contain px-0 py-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="no-scrollbar flex snap-x snap-mandatory items-start gap-4 overflow-x-auto overscroll-x-contain px-0 py-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
                 {Array.from({ length: COPIES }, (_, copy) =>
                     animeList.map((anime, index) => {

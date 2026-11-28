@@ -24,7 +24,7 @@ export const AnimeTopCard = ({ anime, isActive = false }: AnimeTopCardProps) => 
     return (
         <>
             <div
-                className={`relative flex w-[180px] shrink-0 flex-col items-center transition-transform duration-300 will-change-transform ${
+                className={`relative flex w-[180px] shrink-0 snap-center flex-col items-center transition-transform duration-300 will-change-transform ${
                     isActive ? 'z-10 scale-[1.2]' : 'scale-100'
                 }`}
             >
