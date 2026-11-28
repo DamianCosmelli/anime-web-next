@@ -149,6 +149,13 @@ click en la tarjeta.
   (amarillo/plata/bronce para 1–3) y debajo la portada, el título a dos líneas,
   `★ score` y año. La portada usa `aspect-[460/651]`, la proporción exacta de
   `coverImage.extraLarge`, así que no se recorta ni se agranda (escala 0,39×).
+- **Resaltado de la posición actual:** en cada `scroll` se calcula el nodo más
+  cercano al centro del viewport
+  (`round((scrollLeft + clientWidth / 2 − 90) / 196)`) y esa tarjeta recibe
+  `scale 1.15`, anillo esmeralda y sombra (`transition` de 300 ms). Al cargar, el
+  puesto 1 queda centrado y resaltado; al desplazar, el resaltado salta a la
+  tarjeta que queda al centro. El scroller usa `py-8` para que el escalado no se
+  recorte en vertical.
 - **Carrusel (`AnimeTopCarousel`):** renderiza **3 copias** de la lista (30
   nodos). `useLayoutEffect` centra la tarjeta del puesto 1 de la copia central
   antes del primer pintado.
