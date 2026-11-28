@@ -7,6 +7,8 @@ import { AnimeInfoExt } from './AnimeInfoExt';
 
 interface AnimeTopCardProps {
     anime: Anime;
+    /** Tarjeta más cercana al centro del viewport: se agranda y se resalta. */
+    isActive?: boolean;
 }
 
 const medalClass = (rank: number): string => {
@@ -16,12 +18,16 @@ const medalClass = (rank: number): string => {
     return 'text-gray-500';
 };
 
-export const AnimeTopCard = ({ anime }: AnimeTopCardProps) => {
+export const AnimeTopCard = ({ anime, isActive = false }: AnimeTopCardProps) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     return (
         <>
-            <div className="flex w-[180px] shrink-0 flex-col items-center">
+            <div
+                className={`relative flex w-[180px] shrink-0 flex-col items-center transition-transform duration-300 will-change-transform ${
+                    isActive ? 'z-10 scale-[1.15]' : 'scale-100'
+                }`}
+            >
                 {/* Puesto centrado sobre la portada. */}
                 <span
                     className={`mb-1 text-3xl font-bold leading-9 tabular-nums ${medalClass(anime.rank)}`}
@@ -35,7 +41,9 @@ export const AnimeTopCard = ({ anime }: AnimeTopCardProps) => {
                     onClick={() => setIsModalOpen(true)}
                     aria-label={`Puesto ${anime.rank}: ${anime.title} — ${anime.score} — ${anime.year}`}
                     style={{ backgroundColor: anime.image_color ?? '#111827' }}
-                    className="group relative block w-full overflow-hidden rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                    className={`group relative block w-full overflow-hidden rounded-xl text-left transition-shadow duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+                        isActive ? 'shadow-2xl shadow-emerald-500/40 ring-2 ring-emerald-400' : ''
+                    }`}
                 >
                     {/* 460:651 es la proporción exacta de coverImage.extraLarge:
                         la portada no se recorta ni se escala hacia arriba. */}

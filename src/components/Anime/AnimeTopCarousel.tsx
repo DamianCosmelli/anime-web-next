@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { Anime } from '@/types/anime';
 import { AnimeTopCard } from './AnimeTopCard';
@@ -25,6 +25,19 @@ export const AnimeTopCarousel = ({ animeList }: AnimeTopCarouselProps) => {
     const scrollerRef = useRef<HTMLDivElement>(null);
     const endTimerRef = useRef<number | null>(null);
     const copyWidth = animeList.length * STEP;
+    const totalNodes = animeList.length * COPIES;
+    // Nodo (0..totalNodes-1) más cercano al centro del viewport: es la tarjeta
+    // resaltada. Se guarda por nodo, no por anime, para que el salto de
+    // recentrado no cambie cuál está activa.
+    const [activeNode, setActiveNode] = useState(-1);
+
+    const updateActive = useCallback(() => {
+        const el = scrollerRef.current;
+        if (!el || copyWidth === 0) return;
+        const center = el.scrollLeft + el.clientWidth / 2;
+        const index = Math.round((center - CARD_WIDTH / 2) / STEP);
+        setActiveNode(Math.min(Math.max(index, 0), totalNodes - 1));
+    }, [copyWidth, totalNodes]);
 
     const recenter = useCallback(() => {
         const el = scrollerRef.current;
@@ -34,7 +47,8 @@ export const AnimeTopCarousel = ({ animeList }: AnimeTopCarouselProps) => {
         } else if (el.scrollLeft > copyWidth * 1.5) {
             el.scrollLeft -= copyWidth;
         }
-    }, [copyWidth]);
+        updateActive();
+    }, [copyWidth, updateActive]);
 
     // Centra el puesto 1 antes del primer pintado. El carrusel solo se monta
     // cuando la consulta ya resolvió, así que nunca se renderiza en el servidor.
@@ -42,16 +56,20 @@ export const AnimeTopCarousel = ({ animeList }: AnimeTopCarouselProps) => {
         const el = scrollerRef.current;
         if (!el || copyWidth === 0) return;
         el.scrollLeft = copyWidth + CARD_WIDTH / 2 - el.clientWidth / 2;
-    }, [copyWidth]);
+        updateActive();
+    }, [copyWidth, updateActive]);
 
     useEffect(() => {
+        window.addEventListener('resize', updateActive);
         return () => {
+            window.removeEventListener('resize', updateActive);
             if (endTimerRef.current !== null) window.clearTimeout(endTimerRef.current);
         };
-    }, []);
+    }, [updateActive]);
 
     // Recentra cuando el desplazamiento se detiene, nunca a mitad de animación.
     const handleScroll = () => {
+        updateActive();
         if (endTimerRef.current !== null) window.clearTimeout(endTimerRef.current);
         endTimerRef.current = window.setTimeout(recenter, RECENTER_DELAY_MS);
     };
@@ -78,12 +96,19 @@ export const AnimeTopCarousel = ({ animeList }: AnimeTopCarouselProps) => {
                 role="region"
                 aria-label="Top 10 de anime, carrusel continuo"
                 tabIndex={0}
-                className="no-scrollbar flex items-start gap-4 overflow-x-auto overscroll-x-contain pb-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="no-scrollbar flex items-start gap-4 overflow-x-auto overscroll-x-contain px-0 py-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
                 {Array.from({ length: COPIES }, (_, copy) =>
-                    animeList.map((anime) => (
-                        <AnimeTopCard key={`${copy}-${anime.mal_id}`} anime={anime} />
-                    ))
+                    animeList.map((anime, index) => {
+                        const node = copy * animeList.length + index;
+                        return (
+                            <AnimeTopCard
+                                key={`${copy}-${anime.mal_id}`}
+                                anime={anime}
+                                isActive={node === activeNode}
+                            />
+                        );
+                    })
                 )}
             </div>
 
