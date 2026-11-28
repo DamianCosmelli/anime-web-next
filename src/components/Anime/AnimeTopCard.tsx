@@ -25,7 +25,7 @@ export const AnimeTopCard = ({ anime, isActive = false }: AnimeTopCardProps) => 
         <>
             <div
                 className={`relative flex w-[180px] shrink-0 flex-col items-center transition-transform duration-300 will-change-transform ${
-                    isActive ? 'z-10 scale-[1.15]' : 'scale-100'
+                    isActive ? 'z-10 scale-[1.2]' : 'scale-100'
                 }`}
             >
                 {/* Puesto centrado sobre la portada. */}
