@@ -7,7 +7,6 @@ import { AnimeCarousel } from '@/components/Anime/AnimeCarousel';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingPuff } from '@/components/common/LoadingPuff';
 import { isExcludedTitle } from '@/utils/titleFilters';
-import { StarIcon } from '@heroicons/react/24/outline';
 
 // 48 carteles = las dos primeras páginas de AniList (24 + 24).
 const CAROUSEL_SIZE = 48;
@@ -46,22 +45,7 @@ export default function AnimeOnTv() {
     if (error) return <ErrorMessage error={error} />;
 
     return (
-        <div>
-            {/* Header compacto: el mosaico ocupa el resto del ancho */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-emerald-400">
-                    Inicio
-                </p>
-                <div className="flex items-center gap-3 mb-1">
-                    <div className="p-2 bg-emerald-500/20 rounded-lg">
-                        <StarIcon className="w-6 h-6 text-emerald-400" />
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold text-white">
-                        Anime Mejor Valorado
-                    </h1>
-                </div>
-            </div>
-
+        <div className="py-6">
             {animeList.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 px-4">
                     <div className="text-6xl mb-4">📭</div>
