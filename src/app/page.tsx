@@ -7,7 +7,7 @@ import { AnimeCarousel } from '@/components/Anime/AnimeCarousel';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingPuff } from '@/components/common/LoadingPuff';
 import { isExcludedTitle } from '@/utils/titleFilters';
-import { TvIcon } from '@heroicons/react/24/outline';
+import { StarIcon } from '@heroicons/react/24/outline';
 
 // 48 carteles = las dos primeras páginas de AniList (24 + 24).
 const CAROUSEL_SIZE = 48;
@@ -54,13 +54,12 @@ export default function AnimeOnTv() {
                 </p>
                 <div className="flex items-center gap-3 mb-1">
                     <div className="p-2 bg-emerald-500/20 rounded-lg">
-                        <TvIcon className="w-6 h-6 text-emerald-400" />
+                        <StarIcon className="w-6 h-6 text-emerald-400" />
                     </div>
                     <h1 className="text-2xl sm:text-3xl font-bold text-white">
-                        Anime en Emisión
+                        Anime Mejor Valorado
                     </h1>
                 </div>
-                <p className="text-gray-400">Carrusel de los 48 mejor valorados</p>
             </div>
 
             {animeList.length === 0 ? (
