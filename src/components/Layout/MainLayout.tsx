@@ -4,12 +4,13 @@ import { ReactNode, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { TrophyIcon, CalendarDaysIcon, MagnifyingGlassIcon, TvIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
+import { HomeIcon, TrophyIcon, CalendarDaysIcon, MagnifyingGlassIcon, TvIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
 
 const BASE_PATH = '/anime-web-next';
 
 const navItems = [
-    { icon: <TvIcon className="w-5 h-5" />, title: "En Emisión", route: `/` },
+    { icon: <HomeIcon className="w-5 h-5" />, title: "Inicio", route: `/` },
+    { icon: <TvIcon className="w-5 h-5" />, title: "En Emisión", route: `/en-emision/` },
     { icon: <CalendarDaysIcon className="w-5 h-5" />, title: "Temporadas", route: `/temporada/` },
     { icon: <MagnifyingGlassIcon className="w-5 h-5" />, title: "Buscar", route: `/search/` },
     { icon: <TrophyIcon className="w-5 h-5" />, title: "Top", route: `/top/` },

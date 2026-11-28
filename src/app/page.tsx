@@ -3,16 +3,16 @@
 import { useState, useEffect } from 'react';
 import { animeTv } from '@/services/anilistService';
 import { Anime } from '@/types/anime';
-import { AnimeMosaic } from '@/components/Anime/AnimeMosaic';
+import { AnimeCarousel } from '@/components/Anime/AnimeCarousel';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingPuff } from '@/components/common/LoadingPuff';
 import { isExcludedTitle } from '@/utils/titleFilters';
 import { TvIcon } from '@heroicons/react/24/outline';
 
 // 48 carteles = las dos primeras páginas de AniList (24 + 24).
-const MOSAIC_SIZE = 48;
+const CAROUSEL_SIZE = 48;
 // Se piden 50 por página (máximo de AniList) para que, tras excluir los títulos
-// de larga duración, sigan quedando 48 carteles y el mosaico cierre completo.
+// de larga duración, sigan quedando 48 carteles (16 bloques de 3).
 const FETCH_SIZE = 50;
 
 export default function AnimeOnTv() {
@@ -31,7 +31,7 @@ export default function AnimeOnTv() {
                 ]);
                 const topRated = [...pageOne.data, ...pageTwo.data]
                     .filter((anime) => !isExcludedTitle(anime))
-                    .slice(0, MOSAIC_SIZE);
+                    .slice(0, CAROUSEL_SIZE);
                 setAnimeList(topRated);
             } catch (err) {
                 setError((err as Error).message);
@@ -49,6 +49,9 @@ export default function AnimeOnTv() {
         <div>
             {/* Header compacto: el mosaico ocupa el resto del ancho */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-emerald-400">
+                    Inicio
+                </p>
                 <div className="flex items-center gap-3 mb-1">
                     <div className="p-2 bg-emerald-500/20 rounded-lg">
                         <TvIcon className="w-6 h-6 text-emerald-400" />
@@ -57,7 +60,7 @@ export default function AnimeOnTv() {
                         Anime en Emisión
                     </h1>
                 </div>
-                <p className="text-gray-400">Los anime en emisión mejor valorados</p>
+                <p className="text-gray-400">Carrusel de los 48 mejor valorados</p>
             </div>
 
             {animeList.length === 0 ? (
@@ -68,7 +71,7 @@ export default function AnimeOnTv() {
                     </p>
                 </div>
             ) : (
-                <AnimeMosaic animeList={animeList} />
+                <AnimeCarousel animeList={animeList} />
             )}
         </div>
     );

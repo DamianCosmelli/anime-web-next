@@ -15,7 +15,12 @@ interface AnilistMedia {
     id: number;
     idMal?: number | null;
     title?: AnilistTitle | null;
-    coverImage?: { large?: string | null; medium?: string | null } | null;
+    coverImage?: {
+        extraLarge?: string | null;
+        large?: string | null;
+        medium?: string | null;
+        color?: string | null;
+    } | null;
     trailer?: { id?: string | null; site?: string | null; thumbnail?: string | null } | null;
     episodes?: number | null;
     duration?: number | null;
@@ -52,7 +57,7 @@ query ($page: Int, $perPage: Int, $season: MediaSeason, $seasonYear: Int, $forma
             id
             idMal
             title { romaji english native }
-            coverImage { large medium }
+            coverImage { extraLarge large medium color }
             trailer { id site thumbnail }
             episodes
             duration
@@ -123,8 +128,10 @@ const mapMedia = (m: AnilistMedia): Anime => {
         m.trailer?.site === 'youtube' && trailerId
             ? `https://www.youtube.com/watch?v=${trailerId}`
             : (m.trailer?.thumbnail ?? '');
-    const imageLarge = m.coverImage?.large ?? '';
-    const imageMedium = m.coverImage?.medium ?? imageLarge;
+    // `extraLarge` (~460x650) evita la pixelación al escalar portadas en el
+    // mosaico; `large` (~230x326) solo alcanza para tarjetas pequeñas.
+    const imageLarge = m.coverImage?.extraLarge ?? m.coverImage?.large ?? '';
+    const imageMedium = m.coverImage?.large ?? m.coverImage?.medium ?? imageLarge;
     const rank =
         m.rankings?.find((r) => r.type === 'RATED' && r.allTime)?.rank ??
         m.rankings?.[0]?.rank ??
@@ -149,6 +156,7 @@ const mapMedia = (m: AnilistMedia): Anime => {
         title: m.title?.romaji ?? m.title?.english ?? '',
         title_english: m.title?.english ?? '',
         title_japanese: m.title?.native ?? '',
+        image_color: m.coverImage?.color ?? undefined,
         episodes: m.episodes ?? 0,
         duration: m.duration != null ? `${m.duration} min` : '',
         type: mapType(m.format),
