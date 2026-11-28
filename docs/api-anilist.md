@@ -96,8 +96,9 @@ válido, no se envía el filtro.
 | --- | --- | --- |
 | `mal_id` | `idMal ?? id` | `idMal` puede ser `null`. |
 | `url` | `idMal` / `id` | MyAnimeList si hay `idMal`, si no AniList. |
-| `images.jpg.image_url` / `small_image_url` | `coverImage.medium ?? large` | |
-| `images.jpg.large_image_url` | `coverImage.large` | |
+| `images.jpg.image_url` / `small_image_url` | `coverImage.large ?? medium` | ~230×326 px. |
+| `images.jpg.large_image_url` | `coverImage.extraLarge ?? large` | ~460×651 px, el máximo de AniList. |
+| `image_color` | `coverImage.color` | Color dominante; se usa como fondo mientras carga. |
 | `trailer.*` | `trailer.id`, `trailer.site`, `trailer.thumbnail` | `embed_url` solo si es YouTube. |
 | `title` | `title.romaji ?? title.english` | |
 | `title_english` / `title_japanese` | `title.english` / `title.native` | |
@@ -145,7 +146,13 @@ data.map((anime, index) => ({ ...anime, rank: offset + index + 1 }));
 
 La home pide `animeTv(1, 50)` y `animeTv(2, 50)` en paralelo (los 100 mejores por
 score), excluye los títulos de larga duración con `isExcludedTitle`
-(`src/utils/titleFilters.ts`) y recorta a 48 carteles.
+(`src/utils/titleFilters.ts`) y recorta a 48 carteles, que el carrusel agrupa de
+3 en 3 (16 bloques).
+
+Las portadas se pintan con `large_image_url` = `coverImage.extraLarge` (460×651).
+Ninguna celda del carrusel supera ese ancho, así que el navegador nunca escala una
+portada hacia arriba; usar `coverImage.large` (230×326) produciría el efecto
+pixelado que tenía la primera versión del mosaico.
 
 La lista de exclusiones es por subcadena, sin distinguir mayúsculas ni acentos,
 sobre `title`, `title_english` y `title_japanese`:

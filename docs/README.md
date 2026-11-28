@@ -28,7 +28,8 @@ GitHub Pages.
 
 | Ruta | Página | Fuente de datos |
 | --- | --- | --- |
-| `/` | Anime en Emisión (mosaico de 48 portadas) | `animeTv()` × 2 páginas |
+| `/` | Inicio: carrusel con 48 portadas de Anime en Emisión | `animeTv()` × 2 páginas |
+| `/en-emision/` | Anime en Emisión (grilla paginada) | `animeTv()` |
 | `/temporada/` | Anime por temporada del año en curso | `animeSeason()` |
 | `/search/` | Búsqueda y catálogo | `animeSearch()` / `animeAll()` |
 | `/top/` | Top 15 histórico | `animeTop()` |

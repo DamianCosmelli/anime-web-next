@@ -45,15 +45,16 @@ src/
 ├─ app/                          # Rutas del App Router (todas Client Components)
 │  ├─ layout.tsx                 # Layout raíz: <html lang="es"> + MainLayout
 │  ├─ globals.css                # Tailwind 4, tema oscuro y scrollbars
-│  ├─ page.tsx                   # /            → Mosaico de Anime en Emisión
+│  ├─ page.tsx                   # /            → Carrusel de Anime en Emisión
+│  ├─ en-emision/page.tsx        # /en-emision/ → Grilla paginada de Anime en Emisión
 │  ├─ temporada/page.tsx         # /temporada/  → Anime por temporada
 │  ├─ search/page.tsx            # /search/     → Búsqueda y catálogo
 │  └─ top/page.tsx               # /top/        → Top histórico
 ├─ components/
 │  ├─ Anime/
 │  │  ├─ AnimeGrid.tsx           # Grilla responsive de tarjetas
-│  │  ├─ AnimeMosaic.tsx         # Mosaico de portadas de la home
-│  │  ├─ AnimeMosaicTile.tsx     # Celda del mosaico + modal de detalle
+│  │  ├─ AnimeCarousel.tsx       # Carrusel horizontal de portadas de la home
+│  │  ├─ AnimePosterTile.tsx     # Portada del carrusel + modal de detalle
 │  │  ├─ AnimeInfoModalAndCard.tsx # Tarjeta + modal de detalle
 │  │  ├─ AnimeInfoModal.tsx      # Botón "Ver Más" + modal (usado por el Top)
 │  │  ├─ AnimeInfoExt.tsx        # Contenido del detalle y traducción de sinopsis
@@ -115,21 +116,28 @@ Todas las páginas siguen el mismo patrón:
 El `useEffect` de búsqueda usa un flag `cancelled` para descartar respuestas
 obsoletas cuando el usuario escribe rápido.
 
-### Home: mosaico de portadas
+### Home: carrusel de portadas
 
-La home (`/`) no usa `AnimeGrid` ni paginación: renderiza un **mosaico** con los 48
-anime en emisión mejor puntuados (dos páginas de AniList).
+La home (`/`) no usa `AnimeGrid` ni paginación: renderiza un **carrusel
+horizontal** con los 48 anime en emisión mejor puntuados (dos páginas de AniList).
+La grilla paginada equivalente vive en `/en-emision/`.
 
 - `animeTv(1, 50)` y `animeTv(2, 50)` se piden en paralelo, se concatenan, se
   excluyen los títulos de larga duración (`isExcludedTitle`) y se recortan a 48.
-- `AnimeMosaic` reparte los `span` de columna/fila con tres patrones que teselan la
-  grilla sin huecos: 2 columnas (móvil), 4 (`md`) y 6 (`lg`). `grid-flow-row-dense`
-  absorbe cualquier desajuste.
-- `AnimeMosaicTile` es un `<button>` que llena su celda y abre el mismo `Modal` +
+- `AnimeCarousel` agrupa los carteles de 3 en 3. Cada bloque es una grilla de
+  2×2 con una portada a altura completa (`row-span-2`) y dos apiladas al lado.
+- Alturas: 230 px (móvil), 340 px (`sm`), 420 px (`lg`); el ancho del bloque se
+  ajusta para que la portada grande quede en proporción ~3:4 y las pequeñas
+  ~3:2.
+- El desplazamiento es horizontal nativo (`overflow-x-auto` + `snap-x
+  snap-mandatory`), con flechas en `md+` que se ocultan en los extremos. La barra
+  de scroll se oculta con la utilidad `.no-scrollbar` de `globals.css`.
+- `AnimePosterTile` es un `<button>` que llena su celda y abre el mismo `Modal` +
   `AnimeInfoExt` que el resto de secciones.
 - El título y el score aparecen al hacer hover/focus; en móvil quedan visibles.
-- 48 es múltiplo de 12, así que el borde inferior queda completo en los tres
-  breakpoints.
+- Ninguna celda supera los 460 px de ancho, el máximo de `coverImage.extraLarge`,
+  así que las portadas nunca se escalan hacia arriba (ver
+  [api-anilist.md](./api-anilist.md)).
 
 ## Manejo de errores
 
