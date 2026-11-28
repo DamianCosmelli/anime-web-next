@@ -128,7 +128,8 @@ const offset = (page - 1) * ANILIST_PER_PAGE;
 data.map((anime, index) => ({ ...anime, rank: offset + index + 1 }));
 ```
 
-`ANILIST_PER_PAGE` es 24. La página `/top/` recorta a los primeros 15.
+`ANILIST_PER_PAGE` es 24. La página `/top/` recorta a los primeros 10 y los
+muestra en un carrusel infinito.
 
 ## Paginación
 

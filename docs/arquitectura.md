@@ -49,16 +49,16 @@ src/
 │  ├─ en-emision/page.tsx        # /en-emision/ → Grilla paginada de Anime en Emisión
 │  ├─ temporada/page.tsx         # /temporada/  → Anime por temporada
 │  ├─ search/page.tsx            # /search/     → Búsqueda y catálogo
-│  └─ top/page.tsx               # /top/        → Top histórico
+│  └─ top/page.tsx               # /top/        → Top 10 en carrusel infinito
 ├─ components/
 │  ├─ Anime/
 │  │  ├─ AnimeGrid.tsx           # Grilla responsive de tarjetas
 │  │  ├─ AnimeCarousel.tsx       # Carrusel horizontal de portadas de la home
 │  │  ├─ AnimePosterTile.tsx     # Portada del carrusel + modal de detalle
 │  │  ├─ AnimeInfoModalAndCard.tsx # Tarjeta + modal de detalle
-│  │  ├─ AnimeInfoModal.tsx      # Botón "Ver Más" + modal (usado por el Top)
 │  │  ├─ AnimeInfoExt.tsx        # Contenido del detalle y traducción de sinopsis
-│  │  ├─ AnimeTableTop.tsx       # Tabla del Top
+│  │  ├─ AnimeTopCarousel.tsx    # Carrusel infinito del Top 10
+│  │  ├─ AnimeTopCard.tsx        # Tarjeta del Top: puesto, portada, título, score y año
 │  │  └─ Titulos/
 │  │     ├─ AnimeTituloCard.tsx  # Portada + título + score
 │  │     └─ AnimeSelectSeason.tsx # Selector de temporada (react-hook-form)
@@ -111,7 +111,7 @@ Todas las páginas siguen el mismo patrón:
    - `loading` → `<LoadingPuff />`
    - `error` → `<ErrorMessage error={error} />`
    - lista vacía → aviso explícito ("No hay resultados…")
-   - caso normal → grilla o tabla + paginación
+   - caso normal → grilla o carrusel + paginación
 
 El `useEffect` de búsqueda usa un flag `cancelled` para descartar respuestas
 obsoletas cuando el usuario escribe rápido.
@@ -138,6 +138,28 @@ La grilla paginada equivalente vive en `/en-emision/`.
 - Ninguna celda supera los 460 px de ancho, el máximo de `coverImage.extraLarge`,
   así que las portadas nunca se escalan hacia arriba (ver
   [api-anilist.md](./api-anilist.md)).
+
+### Top: carrusel infinito
+
+La ruta `/top/` recorta `animeTop()` a los **10** primeros y los pinta con
+`AnimeTopCarousel`, sin tabla ni botón "Ver Más": el detalle se abre haciendo
+click en la tarjeta.
+
+- **Tarjeta (`AnimeTopCard`):** 180 px de ancho, con el puesto centrado encima
+  (amarillo/plata/bronce para 1–3) y debajo la portada, el título a dos líneas,
+  `★ score` y año. La portada usa `aspect-[460/651]`, la proporción exacta de
+  `coverImage.extraLarge`, así que no se recorta ni se agranda (escala 0,39×).
+- **Carrusel (`AnimeTopCarousel`):** renderiza **3 copias** de la lista (30
+  nodos). `useLayoutEffect` centra la tarjeta del puesto 1 de la copia central
+  antes del primer pintado.
+- **Bucle:** el paso es `180 + 16 = 196 px` y `copyWidth = 10 × 196`. Cuando el
+  desplazamiento se detiene (140 ms sin eventos `scroll`), si salió de
+  `[0,5·copyWidth, 1,5·copyWidth]` se salta una copia completa. El contenido es
+  idéntico, así que el salto es invisible y nunca se llega a un extremo.
+- **Flechas:** en `md+`, desplazan 3 tarjetas con `behavior: 'smooth'`; si el
+  salto dejaría la copia central, compensan una copia antes de animar. La barra
+  de scroll se oculta con `.no-scrollbar`.
+- Sin `snap`: el recentrado programático pelearía con él.
 
 ## Manejo de errores
 

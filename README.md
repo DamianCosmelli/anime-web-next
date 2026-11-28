@@ -10,7 +10,7 @@ búsqueda y ranking histórico. Construida con Next.js 16 y la API GraphQL de
 - **Anime en Emisión**: grilla paginada del catálogo en emisión.
 - **Temporadas**: explora por temporada del año en curso.
 - **Búsqueda**: filtrado con debounce mientras escribes.
-- **Top Anime**: los 15 mejores valorados de todos los tiempos.
+- **Top Anime**: los 10 mejores valorados de todos los tiempos, en un carrusel infinito de tarjetas.
 - **Detalle**: modal con sinopsis, datos y tráiler.
 - **Traducción**: sinopsis al español bajo demanda (MyMemory API).
 

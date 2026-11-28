@@ -32,7 +32,7 @@ GitHub Pages.
 | `/en-emision/` | Anime en Emisión (grilla paginada) | `animeTv()` |
 | `/temporada/` | Anime por temporada del año en curso | `animeSeason()` |
 | `/search/` | Búsqueda y catálogo | `animeSearch()` / `animeAll()` |
-| `/top/` | Top 15 histórico | `animeTop()` |
+| `/top/` | Top 10 histórico en carrusel infinito | `animeTop()` |
 
 Todas las rutas cuelgan de `/anime-web-next/` en producción por el `basePath`
 configurado. Ver [despliegue.md](./despliegue.md).
