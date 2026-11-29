@@ -8,7 +8,7 @@ búsqueda y ranking histórico. Construida con Next.js 16 y la API GraphQL de
 
 - **Inicio**: carrusel horizontal continuo con las 48 portadas de anime en emisión mejor puntuadas.
 - **Anime en Emisión**: grilla paginada del catálogo en emisión.
-- **Temporadas**: explora por temporada del año en curso.
+- **Temporadas**: selector de temporada y año (año vigente − 4 … año vigente + 1).
 - **Búsqueda**: filtrado con debounce mientras escribes.
 - **Top Anime**: los 10 mejores valorados de todos los tiempos, en un carrusel infinito de tarjetas.
 - **Detalle**: modal con sinopsis, datos y tráiler.
@@ -17,7 +17,7 @@ búsqueda y ranking histórico. Construida con Next.js 16 y la API GraphQL de
 ## Stack
 
 Next.js 16 (App Router, `output: 'export'`) · React 19 · TypeScript ·
-Tailwind CSS 4 · Heroicons · react-hook-form + zod · AniList GraphQL.
+Tailwind CSS 4 · Heroicons · AniList GraphQL.
 
 ## Empezar
 

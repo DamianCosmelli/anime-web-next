@@ -19,7 +19,6 @@ GitHub Pages.
 
 - **Framework:** Next.js 16 (App Router) con `output: 'export'` (sitio 100% estático).
 - **UI:** React 19 + Tailwind CSS 4 + Heroicons.
-- **Formularios:** `react-hook-form` + `zod`.
 - **Datos:** AniList GraphQL (`https://graphql.anilist.co`), consultado en el cliente.
 - **Traducción:** MyMemory API (bajo demanda, desde el modal de detalle).
 - **Publicación:** GitHub Actions → rama `gh-pages` → `https://damiancosmelli.github.io/anime-web-next/`.
@@ -30,7 +29,7 @@ GitHub Pages.
 | --- | --- | --- |
 | `/` | Inicio: carrusel con 48 portadas de Anime en Emisión | `animeTv()` × 2 páginas |
 | `/en-emision/` | Anime en Emisión (grilla paginada) | `animeTv()` |
-| `/temporada/` | Anime por temporada del año en curso | `animeSeason()` |
+| `/temporada/` | Anime por temporada y año (año vigente − 4 … + 1) | `animeSeason()` |
 | `/search/` | Búsqueda y catálogo | `animeSearch()` / `animeAll()` |
 | `/top/` | Top 10 histórico en carrusel infinito | `animeTop()` |
 

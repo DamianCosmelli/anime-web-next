@@ -32,8 +32,6 @@ Consecuencias de este modelo:
 | UI | React / React DOM | 19.2.3 |
 | Estilos | Tailwind CSS | 4 |
 | Iconos | `@heroicons/react` | 2.2 |
-| Formularios | `react-hook-form` + `@hookform/resolvers` | 7.x / 5.x |
-| Validación | `zod` | 4.x |
 | Spinner | `react-spinners` | 0.17 |
 | Lenguaje | TypeScript | 5 |
 | Publicación | `gh-pages` + GitHub Actions | — |
@@ -61,7 +59,7 @@ src/
 │  │  ├─ AnimeTopCard.tsx        # Tarjeta del Top: puesto, portada, título, score y año
 │  │  └─ Titulos/
 │  │     ├─ AnimeTituloCard.tsx  # Portada + título + score
-│  │     └─ AnimeSelectSeason.tsx # Selector de temporada (react-hook-form)
+│  │     └─ AnimeSelectSeason.tsx # Selector de temporada y año (botones + tira)
 │  ├─ common/
 │  │  ├─ ErrorMessage.tsx        # Estado de error con enlace al inicio
 │  │  ├─ LoadingPuff.tsx         # Spinner (se autooculta a los 500 ms)
@@ -70,7 +68,6 @@ src/
 │  │  └─ TitlePage.tsx           # Título reutilizable (sin uso actual)
 │  └─ Layout/MainLayout.tsx      # Navbar, menú móvil y footer
 ├─ config/api.ts                 # URL de AniList
-├─ schema/SelectSeasonSchema.ts  # Validación zod del selector de temporada
 ├─ services/
 │  ├─ anilistService.ts          # Única fuente de datos (AniList)
 │  └─ translationService.ts      # Traducción de sinopsis (MyMemory)
@@ -172,6 +169,26 @@ click en la tarjeta.
   El recentrado no pelea con el snap porque se hace por asignación programática
   (que el navegador no vuelve a ajustar) y `copyWidth` es múltiplo del paso.
 
+### Temporadas: selector de temporada y año
+
+La ruta `/temporada/` pide `animeSeason(season, seasonYear, page)` y deja elegir
+temporada y año desde `AnimeSelectSeason`, sin botón "Buscar".
+
+- **Rango de años:** año vigente − 4 … año vigente + 1 (`CURRENT_YEAR - 4 + i`,
+  seis años). AniList acepta cualquier `seasonYear: Int`, así que no hace falta
+  tocar el servicio; para un año sin datos la página muestra el aviso de "sin
+  resultados".
+- **Temporada:** cuatro píldoras (Invierno, Primavera, Verano, Otoño) con
+  `aria-pressed`; la activa va en esmeralda y el resto en `gray-800`.
+- **Año:** paso `‹ 2026 ›` en la misma fila que las temporadas, con el estilo de
+  `PaginationComp` (flechas `bg-gray-800` y chip con el año en esmeralda). Arranca
+  en el año vigente y avanza de uno en uno dentro del rango; en los extremos la
+  flecha correspondiente queda deshabilitada.
+- **Aplicación inmediata:** cada clic actualiza `{ season, seasonYear }` y vuelve
+  a la página 1. El encabezado, el selector y el título derivado
+  (`Anime de la Temporada <temporada> del <año>`) siguen visibles; solo el área de
+  resultados alterna spinner, error, aviso vacío o grilla + paginación.
+
 ## Manejo de errores
 
 - Los servicios lanzan `Error` con el mensaje devuelto por la API
@@ -197,5 +214,7 @@ click en la tarjeta.
   replicado en `MainLayout.tsx` (`BASE_PATH`) para las imágenes de `next/image`.
 - **`NEXT_PUBLIC_BASE_PATH` no se usa:** existe en `.env.local` / `.env.production`
   pero ningún módulo lo lee. El `basePath` real es el de `next.config.ts`.
+- **`react-hook-form` / `zod` sin uso:** siguen en `package.json` desde el selector
+  anterior; ningún módulo los importa (el selector de temporada usa botones fijos).
 - **Sin tests automatizados:** no hay runner configurado; la verificación es
   `npm run lint` + `npm run build` + prueba manual del sitio exportado.
