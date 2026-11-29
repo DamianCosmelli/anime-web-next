@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { animeTop } from '@/services/animeService';
+import { animeTop } from '@/services/anilistService';
 import { Anime } from '@/types/anime';
 import { AnimeResponse } from '@/types/animeResponse';
-import AnimeTableTop from '@/components/Anime/AnimeTableTop';
+import { AnimeTopCarousel } from '@/components/Anime/AnimeTopCarousel';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingPuff } from '@/components/common/LoadingPuff';
 import { TrophyIcon } from '@heroicons/react/24/outline';
+
+const TOP_LIMIT = 10;
 
 export default function AnimeTopPage() {
     const [animeListTop, setAnimeListTop] = useState<Anime[] | null>(null);
@@ -18,10 +20,9 @@ export default function AnimeTopPage() {
         const getAnimeTop = async () => {
             try {
                 const data: AnimeResponse = await animeTop();
-                const uniqueAnime = Array.from(new Map(data.data.map((anime: Anime) => [anime.rank, anime])).values())
-                    .sort((a, b) => a.rank - b.rank)
-                    .slice(0, 15);
-                setAnimeListTop(uniqueAnime);
+                // `animeTop` ya devuelve el orden y el puesto calculado:
+                // no se deduplica por rank (repetiría puestos y colapsaría la lista).
+                setAnimeListTop((data.data ?? []).slice(0, TOP_LIMIT));
             } catch (err) {
                 setError((err as Error).message);
             } finally {
@@ -50,11 +51,11 @@ export default function AnimeTopPage() {
                         Top Anime
                     </h1>
                 </div>
-                <p className="text-gray-400">Los anime mejor valorados de todos los tiempos</p>
+                <p className="text-gray-400">Los 10 anime mejor valorados de todos los tiempos</p>
             </div>
 
-            {/* Table */}
-            <AnimeTableTop animeList={animeListTop} />
+            {/* Carrusel */}
+            <AnimeTopCarousel animeList={animeListTop} />
         </div>
     );
 }

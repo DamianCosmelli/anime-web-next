@@ -9,7 +9,7 @@ import { TrophyIcon, CalendarDaysIcon, MagnifyingGlassIcon, TvIcon, Bars3Icon, X
 const BASE_PATH = '/anime-web-next';
 
 const navItems = [
-    { icon: <TvIcon className="w-5 h-5" />, title: "En Emisión", route: `/` },
+    { icon: <TvIcon className="w-5 h-5" />, title: "En Emisión", route: `/en-emision/` },
     { icon: <CalendarDaysIcon className="w-5 h-5" />, title: "Temporadas", route: `/temporada/` },
     { icon: <MagnifyingGlassIcon className="w-5 h-5" />, title: "Buscar", route: `/search/` },
     { icon: <TrophyIcon className="w-5 h-5" />, title: "Top", route: `/top/` },
@@ -31,10 +31,10 @@ export function Layout({ children }: LayoutProps) {
                     <div className="flex items-center justify-between h-16">
                         {/* Logo */}
                         <Link href={`/`} className="flex items-center gap-3 group">
-                            <Image src={`${BASE_PATH}/logo.png`} alt="Logo" width={40} height={40} className="rounded-lg" />
-                            <span className="text-xl font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+                            <Image src={`${BASE_PATH}/logo_2.png`} alt="Logo" width={180} height={40} className="rounded-lg" />
+                              {/*<span className="text-xl font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
                                 AnimeWeb
-                            </span>
+                            </span>*/}
                         </Link>
 
                         {/* Desktop Navigation */}
@@ -101,10 +101,10 @@ export function Layout({ children }: LayoutProps) {
             </main>
 
             {/* Footer */}
-            <footer className="bg-gray-900/50 border-t border-gray-800 py-6">
+            <footer className="bg-gray-900/50 border-t border-gray-800 py-6 mt-3">
                 <div className="max-w-7xl mx-auto px-4 text-center">
                     <p className="text-gray-500 text-sm">
-                        © 2025 <span className="text-emerald-400 font-semibold">AnimeWeb</span> — Datos proporcionados por Jikan API
+                        © 2026 <span className="text-emerald-400 font-semibold">AnimeWeb</span> — Datos proporcionados por AniList
                     </p>
                 </div>
             </footer>

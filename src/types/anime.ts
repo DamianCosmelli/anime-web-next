@@ -19,6 +19,8 @@ export interface Anime {
     title: string;
     title_english: string;
     title_japanese: string;
+    /** Color dominante de la portada (AniList); placeholder mientras carga. */
+    image_color?: string;
     episodes: number;
     duration: string;
     type: string;

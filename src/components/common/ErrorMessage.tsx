@@ -15,7 +15,7 @@ export const ErrorMessage = ({ error, message }: ErrorMessageProps) => {
                 <ExclamationTriangleIcon className="w-12 h-12 text-red-400" />
             </div>
             <h2 className="text-xl font-semibold text-white mb-2">
-                {message ? message : 'Disculpa, se produjo un error'}
+                {message ?? error ?? 'Disculpa, se produjo un error'}
             </h2>
             <p className="text-gray-400 text-center mb-4">
                 Por favor, intenta nuevamente

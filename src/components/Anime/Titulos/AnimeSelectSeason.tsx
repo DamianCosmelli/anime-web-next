@@ -1,57 +1,90 @@
 'use client';
 
-import { Seasons } from "@/utils/seasonConverts";
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { selectSeasonSchema, SelectSeasonFormData } from '@/schema/SelectSeasonSchema';
-import { useEffect } from "react";
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+import { Seasons } from '@/utils/seasonConverts';
 
-export const AnimeSelectSeason = ({
-    seasons,
-    onSubmit,
-    defaultSeason
-}: {
-    seasons: Record<string, string>;
-    onSubmit: (data: SelectSeasonFormData) => void;
-    defaultSeason?: string;
-}) => {
-    const { register, handleSubmit, setValue, formState: { errors } } = useForm<SelectSeasonFormData>({
-        resolver: zodResolver(selectSeasonSchema),
-    });
+const SEASON_KEYS = ['winter', 'spring', 'summer', 'fall'] as const;
 
-    useEffect(() => {
-        setValue("season", defaultSeason || "winter");
-        setValue("seasonYear", new Date().getFullYear().toString());
-    }, [defaultSeason, setValue]);
+export interface SeasonSelection {
+    season: string;
+    seasonYear: string;
+}
+
+interface AnimeSelectSeasonProps {
+    season: string;
+    seasonYear: string;
+    years: number[];
+    onChange: (selection: SeasonSelection) => void;
+}
+
+export const AnimeSelectSeason = ({ season, seasonYear, years, onChange }: AnimeSelectSeasonProps) => {
+    // Posición del año elegido dentro del rango: define los extremos del paso.
+    const yearIndex = years.findIndex((year) => year.toString() === seasonYear);
+    const canGoBack = yearIndex > 0;
+    const canGoForward = yearIndex >= 0 && yearIndex < years.length - 1;
+
+    const changeYear = (index: number) => {
+        const year = years[index];
+        if (year === undefined) return;
+        onChange({ season, seasonYear: year.toString() });
+    };
 
     return (
-        <form className="flex flex-col sm:flex-row gap-4 items-end" onSubmit={handleSubmit(onSubmit)}>
-            <input type="hidden" {...register("seasonYear")} />
-            <div className="flex-1 w-full">
-                <label htmlFor="season" className="block text-sm font-medium text-gray-400 mb-2">Temporada</label>
-                <select
-                    id="season"
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
-                    {...register("season")}
-                    onChange={e => setValue("season", e.target.value)}
-                >
-                    {(Object.keys(seasons) as Array<keyof typeof Seasons>).map((key) => (
-                        <option key={key} value={key} className="bg-gray-800">
+        <div className="flex flex-wrap items-center gap-3">
+            <div role="group" aria-label="Temporada" className="flex flex-wrap items-center gap-2">
+                {SEASON_KEYS.map((key) => {
+                    const isActive = key === season;
+                    return (
+                        <button
+                            key={key}
+                            type="button"
+                            aria-pressed={isActive}
+                            onClick={() => onChange({ season: key, seasonYear })}
+                            className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+                                isActive
+                                    ? 'bg-emerald-500 text-gray-950 shadow-lg shadow-emerald-500/20'
+                                    : 'border border-gray-700 bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'
+                            }`}
+                        >
                             {Seasons[key]}
-                        </option>
-                    ))}
-                </select>
-                {errors.season && <p className="text-red-500 text-sm mt-1">{errors.season.message}</p>}
+                        </button>
+                    );
+                })}
             </div>
 
-            <button
-                type="submit"
-                className="px-6 py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 rounded-xl font-semibold transition-all duration-200 transform hover:scale-105 flex items-center gap-2"
-            >
-                <MagnifyingGlassIcon className="w-5 h-5" />
-                Buscar
-            </button>
-        </form>
+            <div role="group" aria-label="Año" className="flex items-center gap-2">
+                <button
+                    type="button"
+                    aria-label="Año anterior"
+                    onClick={() => changeYear(yearIndex - 1)}
+                    disabled={!canGoBack}
+                    className={`p-2 rounded-lg transition-all duration-200 ${
+                        canGoBack
+                            ? 'bg-gray-800 text-gray-400 hover:bg-emerald-500/20 hover:text-emerald-400'
+                            : 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                    }`}
+                >
+                    <ChevronLeftIcon className="w-5 h-5" />
+                </button>
+
+                <span className="px-4 py-2 bg-gray-800 rounded-lg text-gray-300 font-medium tabular-nums">
+                    <span className="text-emerald-400">{seasonYear}</span>
+                </span>
+
+                <button
+                    type="button"
+                    aria-label="Año siguiente"
+                    onClick={() => changeYear(yearIndex + 1)}
+                    disabled={!canGoForward}
+                    className={`p-2 rounded-lg transition-all duration-200 ${
+                        canGoForward
+                            ? 'bg-gray-800 text-gray-400 hover:bg-emerald-500/20 hover:text-emerald-400'
+                            : 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                    }`}
+                >
+                    <ChevronRightIcon className="w-5 h-5" />
+                </button>
+            </div>
+        </div>
     );
 };

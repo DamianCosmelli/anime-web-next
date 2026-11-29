@@ -3,6 +3,7 @@ import { Anime } from '@/types/anime';
 import { AnimeResponse } from '@/types/animeResponse';
 
 export const ANILIST_PER_PAGE = 24;
+export const ANILIST_MAX_PER_PAGE = 50;
 
 interface AnilistTitle {
     romaji?: string | null;
@@ -14,7 +15,12 @@ interface AnilistMedia {
     id: number;
     idMal?: number | null;
     title?: AnilistTitle | null;
-    coverImage?: { large?: string | null; medium?: string | null } | null;
+    coverImage?: {
+        extraLarge?: string | null;
+        large?: string | null;
+        medium?: string | null;
+        color?: string | null;
+    } | null;
     trailer?: { id?: string | null; site?: string | null; thumbnail?: string | null } | null;
     episodes?: number | null;
     duration?: number | null;
@@ -51,7 +57,7 @@ query ($page: Int, $perPage: Int, $season: MediaSeason, $seasonYear: Int, $forma
             id
             idMal
             title { romaji english native }
-            coverImage { large medium }
+            coverImage { extraLarge large medium color }
             trailer { id site thumbnail }
             episodes
             duration
@@ -122,8 +128,10 @@ const mapMedia = (m: AnilistMedia): Anime => {
         m.trailer?.site === 'youtube' && trailerId
             ? `https://www.youtube.com/watch?v=${trailerId}`
             : (m.trailer?.thumbnail ?? '');
-    const imageLarge = m.coverImage?.large ?? '';
-    const imageMedium = m.coverImage?.medium ?? imageLarge;
+    // `extraLarge` (~460x650) evita la pixelación al escalar portadas en el
+    // mosaico; `large` (~230x326) solo alcanza para tarjetas pequeñas.
+    const imageLarge = m.coverImage?.extraLarge ?? m.coverImage?.large ?? '';
+    const imageMedium = m.coverImage?.large ?? m.coverImage?.medium ?? imageLarge;
     const rank =
         m.rankings?.find((r) => r.type === 'RATED' && r.allTime)?.rank ??
         m.rankings?.[0]?.rank ??
@@ -148,6 +156,7 @@ const mapMedia = (m: AnilistMedia): Anime => {
         title: m.title?.romaji ?? m.title?.english ?? '',
         title_english: m.title?.english ?? '',
         title_japanese: m.title?.native ?? '',
+        image_color: m.coverImage?.color ?? undefined,
         episodes: m.episodes ?? 0,
         duration: m.duration != null ? `${m.duration} min` : '',
         type: mapType(m.format),
@@ -175,13 +184,15 @@ interface QueryVars {
     search?: string;
 }
 
-const queryMedia = async (vars: QueryVars): Promise<AnimeResponse> => {
+const queryMedia = async (vars: QueryVars, perPage = ANILIST_PER_PAGE): Promise<AnimeResponse> => {
     const page = vars.page && vars.page > 0 ? vars.page : 1;
+    // AniList acepta como máximo 50 por página.
+    const effectivePerPage = Math.min(Math.max(perPage, 1), ANILIST_MAX_PER_PAGE);
     // AniList trata los nulls explícitos como filtro (devuelve vacío):
     // se omiten las claves sin valor para que el argumento no se envíe.
     const variables: Record<string, unknown> = {
         page,
-        perPage: ANILIST_PER_PAGE,
+        perPage: effectivePerPage,
     };
     if (vars.season) variables.season = vars.season;
     if (vars.seasonYear) variables.seasonYear = vars.seasonYear;
@@ -209,7 +220,7 @@ const queryMedia = async (vars: QueryVars): Promise<AnimeResponse> => {
     const info: AnilistPageInfo = pageData?.pageInfo ?? {};
     // pageInfo.total de AniList está topado en 5000 y en búsquedas varía
     // entre páginas: el único final fiable es una página corta/vacía.
-    const pageIsFull = media.length >= ANILIST_PER_PAGE;
+    const pageIsFull = media.length >= effectivePerPage;
     const hasNext = info.hasNextPage === true && pageIsFull;
     return {
         data: media.map(mapMedia),
@@ -222,7 +233,7 @@ const queryMedia = async (vars: QueryVars): Promise<AnimeResponse> => {
             items: {
                 count: media.length,
                 total: info.total ?? media.length,
-                per_page: info.perPage ?? ANILIST_PER_PAGE,
+                per_page: info.perPage ?? effectivePerPage,
             },
         },
     };
@@ -233,8 +244,8 @@ const toSeasonEnum = (season: string): string | undefined => {
     return s === 'WINTER' || s === 'SPRING' || s === 'SUMMER' || s === 'FALL' ? s : undefined;
 };
 
-export const animeTv = async (page = 1): Promise<AnimeResponse> =>
-    queryMedia({ page, format: 'TV', status: 'RELEASING', sort: ['SCORE_DESC'] });
+export const animeTv = async (page = 1, perPage = ANILIST_PER_PAGE): Promise<AnimeResponse> =>
+    queryMedia({ page, format: 'TV', status: 'RELEASING', sort: ['SCORE_DESC'] }, perPage);
 
 export const animeSeason = async (
     season: string,
@@ -257,3 +268,14 @@ export const animeSearch = async (name: string, page = 1): Promise<AnimeResponse
 
 export const animeAll = async (page = 1): Promise<AnimeResponse> =>
     queryMedia({ page, sort: ['POPULARITY_DESC'] });
+
+// Top Anime: AniList no informa un `rank` fiable en consultas de Page,
+// así que el puesto se deriva de la posición dentro del orden SCORE_DESC.
+export const animeTop = async (page = 1): Promise<AnimeResponse> => {
+    const response = await queryMedia({ page, sort: ['SCORE_DESC'] });
+    const offset = (page - 1) * ANILIST_PER_PAGE;
+    return {
+        ...response,
+        data: response.data.map((anime, index) => ({ ...anime, rank: offset + index + 1 })),
+    };
+};
