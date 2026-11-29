@@ -1,4 +1,6 @@
-# AnimeWeb
+<p align="center">
+  <img src="./public/logo_2.png" alt="AnimeWeb" width="700">
+</p>
 
 Aplicación web estática para explorar anime: emisiones actuales, temporadas,
 búsqueda y ranking histórico. Construida con Next.js 16 y la API GraphQL de
@@ -61,4 +63,4 @@ Datos proporcionados por [AniList](https://anilist.co). Traducciones por
 
 ## Licencia
 
-MIT © 2025 AnimeWeb
+MIT © 2026 AnimeWeb
