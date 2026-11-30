@@ -62,7 +62,6 @@ export default function AnimeOnTvPage() {
                 <div className="px-4 sm:px-6 lg:px-8 pb-4">
                     <PaginationComp
                         currentPage={currentPage}
-                        lastPage={animePagination.last_visible_page}
                         setCurrentPage={setCurrentPage}
                         hasNextPage={hasNextPage}
                         setHasNextPage={setHasNextPage}

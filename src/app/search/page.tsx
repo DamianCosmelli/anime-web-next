@@ -126,7 +126,6 @@ export default function AnimeSearchPage() {
                     animePagination && (
                         <PaginationComp
                             currentPage={currentPage}
-                            lastPage={animePagination.last_visible_page}
                             setCurrentPage={setCurrentPage}
                             hasNextPage={hasNextPage}
                             setHasNextPage={setHasNextPage}
@@ -148,7 +147,6 @@ export default function AnimeSearchPage() {
                         <div className="px-4 sm:px-6 lg:px-8 py-4">
                             <PaginationComp
                                 currentPage={currentPage}
-                                lastPage={animePagination.last_visible_page}
                                 setCurrentPage={setCurrentPage}
                                 hasNextPage={hasNextPage}
                                 setHasNextPage={setHasNextPage}

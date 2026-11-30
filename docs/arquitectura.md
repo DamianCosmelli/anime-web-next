@@ -95,8 +95,10 @@ interface AnimeResponse {
 }
 ```
 
-`Pagination.last_visible_page` puede ser `null`: significa "total desconocido" y
-la UI muestra solo la página actual en lugar de `actual / total`.
+`Pagination.last_visible_page` puede ser `null`: significa "total desconocido"
+(AniList topa `total` en 5000 y lo varía entre páginas, así que el final solo se
+conoce en la última). La UI no muestra totales: el chip del paginador dice
+siempre `Página <N>`.
 
 ## Flujo de una página
 
@@ -109,6 +111,9 @@ Todas las páginas siguen el mismo patrón:
    - `error` → `<ErrorMessage error={error} />`
    - lista vacía → aviso explícito ("No hay resultados…")
    - caso normal → grilla o carrusel + paginación
+
+`PaginationComp` muestra siempre `Página <N>` y deshabilita la flecha siguiente
+cuando `has_next_page` es falso (y la anterior en la página 1).
 
 El `useEffect` de búsqueda usa un flag `cancelled` para descartar respuestas
 obsoletas cuando el usuario escribe rápido.
