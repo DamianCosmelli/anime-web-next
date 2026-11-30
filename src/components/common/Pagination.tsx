@@ -3,7 +3,6 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
 interface PaginationProps {
-    lastPage: number | null | undefined;
     currentPage: number;
     setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
     hasNextPage: boolean | undefined;
@@ -11,7 +10,6 @@ interface PaginationProps {
 }
 
 export const PaginationComp: React.FC<PaginationProps> = ({
-    lastPage,
     currentPage,
     setCurrentPage,
     hasNextPage,
@@ -36,16 +34,10 @@ export const PaginationComp: React.FC<PaginationProps> = ({
                 <ChevronLeftIcon className="w-5 h-5" />
             </button>
             
+            {/* El total de AniList no es fiable: el chip nunca muestra números
+                totales, solo la página actual. */}
             <span className="px-4 py-2 bg-gray-800 rounded-lg text-gray-300 font-medium">
-                {lastPage != null ? (
-                    <>
-                        <span className="text-emerald-400">{currentPage}</span>
-                        <span className="text-gray-500 mx-1">/</span>
-                        <span className="text-gray-400">{lastPage}</span>
-                    </>
-                ) : (
-                    <span className="text-gray-300">Página <span className="text-emerald-400">{currentPage}</span></span>
-                )}
+                Página <span className="text-emerald-400">{currentPage}</span>
             </span>
             
             <button
