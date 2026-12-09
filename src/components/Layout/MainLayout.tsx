@@ -24,7 +24,7 @@ export function Layout({ children }: LayoutProps) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     return (
-        <div className="min-h-screen bg-gray-950">
+        <div className="flex min-h-screen flex-col bg-gray-950">
             {/* Navbar moderno */}
             <nav className="sticky top-0 z-50 bg-gray-950/80 backdrop-blur-lg border-b border-gray-800">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -96,7 +96,7 @@ export function Layout({ children }: LayoutProps) {
             </nav>
 
             {/* Main Content */}
-            <main className="flex-1">
+            <main className="flex flex-1 flex-col">
                 {children}
             </main>
 

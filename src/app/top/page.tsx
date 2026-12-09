@@ -40,9 +40,9 @@ export default function AnimeTopPage() {
     }
 
     return (
-        <div className="max-w-7xl mx-auto">
+       <div className="mx-auto my-auto max-w-7xl py-2">
             {/* Header */}
-            <div className="px-4 sm:px-6 lg:px-8 py-8">
+             <div className="px-4 py-2 sm:px-6 lg:px-8">
                 <div className="flex items-center gap-3 mb-2">
                     <div className="p-2 bg-yellow-500/20 rounded-lg">
                         <TrophyIcon className="w-6 h-6 text-yellow-400" />
