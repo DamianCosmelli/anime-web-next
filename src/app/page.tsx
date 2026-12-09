@@ -45,7 +45,7 @@ export default function AnimeOnTv() {
     if (error) return <ErrorMessage error={error} />;
 
     return (
-        <div className="py-6">
+        <div className="mx-auto max-w-7xl py-6">
             {animeList.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 px-4">
                     <div className="text-6xl mb-4">📭</div>
