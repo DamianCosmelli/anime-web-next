@@ -96,7 +96,7 @@ export function Layout({ children }: LayoutProps) {
             </nav>
 
             {/* Main Content */}
-            <main className="flex-1">
+            <main className="flex flex-1 flex-col">
                 {children}
             </main>
 
